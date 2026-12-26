@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux Pop Suite — Lightweight Native macOS &amp; Windows Productivity Apps for Linux</title>
+  <meta name="description" content="5 lightweight, privacy-first native Linux apps (SharePop, PreviewPop, CursorPop, PastePop, SearchPop). Zero Electron, zero telemetry, MIT licensed, ready-to-install .deb packages.">
+  <meta property="og:title" content="The Linux Pop Suite — 5 Native GTK 3 Apps for Linux Mint &amp; X11">
+  <meta property="og:description" content="Quick Share, Quick Look Spacebar preview, Shake Pointer to Locate, Win+V Clipboard History, and Spotlight Search — native Python + GTK 3, zero Electron, MIT licensed.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://srvdevil.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --bg: #0f1014;
+      --surface: #181a20;
+      --surface-2: #20232b;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f8;
+      --muted: #9fa4b2;
+      --accent: #3d8bff;
+      --accent-soft: rgba(61, 139, 255, 0.16);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.16);
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f6fa;
+        --surface: #ffffff;
+        --surface-2: #eef0f6;
+        --border: rgba(15, 23, 42, 0.09);
+        --text: #15171c;
+        --muted: #596070;
+        --accent: #1d6bf3;
+        --accent-soft: rgba(29, 107, 243, 0.10);
+        --green: #1e7e34;
+        --green-soft: rgba(30, 126, 52, 0.12);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 62px; gap: 16px;
+    }
+    .brand { font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; color: var(--text); }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 68px 0 46px; text-align: center; }
+    .pill-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.82rem; color: var(--muted); font-weight: 500;
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
+      line-height: 1.12; letter-spacing: -0.03em; font-weight: 800;
+      max-width: 820px; margin: 0 auto 18px;
+    }
+    .hero p {
+      font-size: 1.12rem; color: var(--muted);
+      max-width: 680px; margin: 0 auto 28px;
+    }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover { filter: brightness(1.07); }
+
+    /* Stats strip */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin: 28px 0 46px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .stat span { font-size: 0.85rem; color: var(--muted); }
+
+    /* App grid */
+    .section-title { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .section-sub { color: var(--muted); margin-bottom: 26px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px; margin-bottom: 58px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .card-media {
+      background: #121318; aspect-ratio: 16 / 10;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border-bottom: 1px solid var(--border);
+    }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { padding: 20px; display: flex; flex-direction: column; flex: 1; gap: 12px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-head h2 { font-size: 1.25rem; font-weight: 750; letter-spacing: -0.015em; }
+    .badge {
+      font-size: 0.76rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: var(--green-soft); color: var(--green); white-space: nowrap;
+    }
+    .inspired { font-size: 0.84rem; color: var(--accent); font-weight: 600; margin-top: -6px; }
+    .card-body p { font-size: 0.93rem; color: var(--muted); }
+    .bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
+    .bullets li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+    .cmd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem; color: var(--text); overflow-x: auto;
+    }
+    .copy-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; cursor: pointer; flex-shrink: 0;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+    .card-actions { display: flex; gap: 10px; margin-top: auto; padding-top: 6px; }
+    .card-actions .btn { flex: 1; padding: 9px 12px; font-size: 0.87rem; }
+
+    /* Principles */
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px; margin-bottom: 58px;
+    }
+    .info-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .info-card h3 { font-size: 1.02rem; margin-bottom: 6px; }
+    .info-card p { font-size: 0.9rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 42px;
+      color: var(--muted); font-size: 0.88rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">Linux <span>Pop Suite</span></a>
+      <nav class="nav-links">
+        <a href="#apps">Apps</a>
+        <a href="#principles">Why Native</a>
+        <a href="https://github.com/srvdevil">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill accent">5 Open-Source Linux Apps</span>
+        <span class="pill">Python + GTK 3 · Zero Electron</span>
+        <span class="pill">Zero Telemetry · MIT Licensed</span>
+      </div>
+      <h1>macOS &amp; Windows everyday polish, built natively for Linux.</h1>
+      <p>
+        A cohesive suite of tiny, privacy-first desktop utilities built and verified on
+        <strong>Linux Mint 22.3 Cinnamon (X11)</strong>. Install individually as <code>.deb</code>
+        packages or per-user with zero <code>sudo</code>.
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#apps">Explore All 5 Apps</a>
+        <a class="btn" href="https://github.com/srvdevil">Star on GitHub</a>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Suite highlights">
+      <div class="stat"><strong>0 MiB – 54 MiB</strong><span>Measured idle RAM (0% idle CPU)</span></div>
+      <div class="stat"><strong>100% Local</strong><span>No cloud accounts or tracking</span></div>
+      <div class="stat"><strong>Zero Electron</strong><span>Native GTK 3, Cairo, X11 &amp; Rofi</span></div>
+      <div class="stat"><strong>MIT License</strong><span>Free &amp; open source forever</span></div>
+    </section>
+
+    <section id="apps">
+      <h2 class="section-title">The 5 Pop Suite Apps</h2>
+      <p class="section-sub">Each app solves one daily friction point cleanly and stays completely out of your way.</p>
+
+      <div class="grid">
+        <!-- SharePop -->
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/sharepop.png" alt="SharePop transfer prompt on Linux Mint" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-head">
+              <h2>SharePop</h2>
+              <span class="badge">v1.2.1 · ~54 MiB</span>
+            </div>
+            <div class="inspired">Inspired by macOS AirDrop / Android Quick Share</div>
+            <p>Native bidirectional Android Quick Share ↔ Linux over local Wi-Fi with Bluetooth fallback. Zero phone app required.</p>
+            <ul class="bullets">
+              <li>Appears natively in Android's Quick Share sheet</li>
+              <li>End-to-end UKEY2 + AES-256 encryption &amp; 4-digit PIN</li>
+              <li>Nemo/Nautilus right-click "Send to phone"</li>
+            </ul>
+            <div class="cmd">
+              <code>git clone https://github.com/srvdevil/sharepop &amp;&amp; cd sharepop &amp;&amp; ./install.sh</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/srvdevil/sharepop && cd sharepop && ./install.sh">Copy</button>
+            </div>
+            <div class="card-actions">
+              <a class="btn primary" href="https://github.com/srvdevil/sharepop/releases/latest">Download .deb</a>
+              <a class="btn" href="https://github.com/srvdevil/sharepop">GitHub Repo</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- PreviewPop -->
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/previewpop.png" alt="PreviewPop Spacebar file previewer" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-head">
+              <h2>PreviewPop</h2>
+              <span class="badge">v1.0.3 · 0 MiB idle</span>
+            </div>
+            <div class="inspired">Inspired by macOS Quick Look (Spacebar)</div>
+            <p>Press Space on any file in Nemo for an instant native preview — images, PDFs, code, Markdown, CSV, archives &amp; GPU video.</p>
+            <ul class="bullets">
+              <li>User-local Nemo Spacebar override (zero sudo, instant rollback)</li>
+              <li>GPU OpenGL video auto-play, Space pause/resume &amp; M mute</li>
+              <li>0 MiB idle RAM — exits cleanly when closed</li>
+            </ul>
+            <div class="cmd">
+              <code>git clone https://github.com/srvdevil/previewpop &amp;&amp; cd previewpop &amp;&amp; ./install.sh</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/srvdevil/previewpop && cd previewpop && ./install.sh">Copy</button>
+            </div>
+            <div class="card-actions">
+              <a class="btn primary" href="https://github.com/srvdevil/previewpop/releases/latest">Download .deb</a>
+              <a class="btn" href="https://github.com/srvdevil/previewpop">GitHub Repo</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- CursorPop -->
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/cursorpop.gif" alt="CursorPop shake mouse pointer to enlarge animation" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-head">
+              <h2>CursorPop</h2>
+              <span class="badge">v1.0.1 · 0% idle CPU</span>
+            </div>
+            <div class="inspired">Inspired by macOS Shake Pointer to Locate</div>
+            <p>Shake your mouse fast to smoothly enlarge your active cursor at 60 FPS so you spot it instantly on big or dual displays.</p>
+            <ul class="bullets">
+              <li>Event-driven XInput2 (0% idle CPU) &amp; click-through overlay</li>
+              <li>Crisp 96px+ HD theme bitmaps + ultra-sharp macOS Vector mode</li>
+              <li>Auto-pauses in fullscreen games &amp; videos (X11)</li>
+            </ul>
+            <div class="cmd">
+              <code>git clone https://github.com/srvdevil/cursorpop &amp;&amp; cd cursorpop &amp;&amp; ./install.sh</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/srvdevil/cursorpop && cd cursorpop && ./install.sh">Copy</button>
+            </div>
+            <div class="card-actions">
+              <a class="btn primary" href="https://github.com/srvdevil/cursorpop/releases/latest">Download .deb</a>
+              <a class="btn" href="https://github.com/srvdevil/cursorpop">GitHub Repo</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- PastePop -->
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/pastepop.png" alt="PastePop Win+V clipboard history popup" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-head">
+              <h2>PastePop</h2>
+              <span class="badge">v1.0.2 · ~49 MiB</span>
+            </div>
+            <div class="inspired">Inspired by Windows Win+V Clipboard History</div>
+            <p>Press Super+V for searchable text &amp; image clipboard history right at your mouse pointer — pastes straight into your active app.</p>
+            <ul class="bullets">
+              <li>Stores last 50 text &amp; image items with thumbnails</li>
+              <li>Smart Ctrl+Shift+V auto-paste in Linux terminals</li>
+              <li>Respects password manager secret flags (X11)</li>
+            </ul>
+            <div class="cmd">
+              <code>git clone https://github.com/srvdevil/pastepop &amp;&amp; cd pastepop &amp;&amp; ./install.sh</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/srvdevil/pastepop && cd pastepop && ./install.sh">Copy</button>
+            </div>
+            <div class="card-actions">
+              <a class="btn primary" href="https://github.com/srvdevil/pastepop/releases/latest">Download .deb</a>
+              <a class="btn" href="https://github.com/srvdevil/pastepop">GitHub Repo</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- SearchPop -->
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/searchpop.png" alt="SearchPop Spotlight-style quick launcher" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-head">
+              <h2>SearchPop</h2>
+              <span class="badge">v1.0.1 · 0 MiB idle</span>
+            </div>
+            <div class="inspired">Inspired by macOS Spotlight (Super+Space)</div>
+            <p>Press Super+Space to launch apps, jump to recent files/folders, search with plocate, calculate math safely, or search the web.</p>
+            <ul class="bullets">
+              <li>Fuzzy matching for apps, recent files &amp; home folders</li>
+              <li>Built-in safe arithmetic calculator &amp; web fallback</li>
+              <li>0 MiB idle RAM — opens on demand (X11)</li>
+            </ul>
+            <div class="cmd">
+              <code>git clone https://github.com/srvdevil/searchpop &amp;&amp; cd searchpop &amp;&amp; ./install.sh</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/srvdevil/searchpop && cd searchpop && ./install.sh">Copy</button>
+            </div>
+            <div class="card-actions">
+              <a class="btn primary" href="https://github.com/srvdevil/searchpop/releases/latest">Download .deb</a>
+              <a class="btn" href="https://github.com/srvdevil/searchpop">GitHub Repo</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="principles">
+      <h2 class="section-title">Honest Engineering &amp; Privacy</h2>
+      <p class="section-sub">No hype, no hidden runtimes, and clear compatibility boundaries.</p>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Native Linux Stack</h3>
+          <p>Python 3, GTK 3, PyCairo, GStreamer, Rofi, and system X11 libraries — already preinstalled on Linux Mint &amp; Ubuntu.</p>
+        </div>
+        <div class="info-card">
+          <h3>Verified on Linux Mint 22.3 (X11)</h3>
+          <p>Every app is tested on Linux Mint 22.3 Cinnamon (X11). Native Wayland support is not yet claimed or verified for X11-specific apps.</p>
+        </div>
+        <div class="info-card">
+          <h3>Safe Upgrades &amp; Rollbacks</h3>
+          <p>Per-user installs require zero <code>sudo</code>, preserve user settings on uninstall, and clean up system integrations completely.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Built with care for Linux desktop users · MIT License</span>
+    <span><a href="https://github.com/srvdevil">github.com/srvdevil</a></span>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-copy") || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+        } catch {
+          btn.textContent = "Select";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
